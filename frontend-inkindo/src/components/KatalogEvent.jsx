@@ -9,6 +9,16 @@ const KatalogEvent = () => {
   const [filterCity, setFilterCity] = useState('');
   const [currentEvent, setCurrentEvent] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const [isSuccessOpen, setIsSuccessOpen] = useState(false);
+  const [registerForm, setRegisterForm] = useState({
+    name: '',
+    email: '',
+    whatsapp: '',
+    kta: '',
+    proof: null,
+  });
+  const [registerErrors, setRegisterErrors] = useState({});
 
   const catColorMap = {
     'Musyawarah': 'cat-musyawarah',
@@ -210,6 +220,74 @@ const KatalogEvent = () => {
       setIsModalOpen(false);
       setCurrentEvent(null);
       document.body.style.overflow = '';
+    }
+  };
+
+  const isPaidEvent = (ev) => {
+    if (!ev?.price) return false;
+    return !ev.price.toLowerCase().includes('gratis');
+  };
+
+  const isInternalEvent = (ev) => ev?.type?.toLowerCase() === 'internal';
+
+  const openRegisterModal = () => {
+    setIsModalOpen(false);
+    setIsRegisterOpen(true);
+    setIsSuccessOpen(false);
+    setRegisterForm({
+      name: '',
+      email: '',
+      whatsapp: '',
+      kta: '',
+      proof: null,
+    });
+    setRegisterErrors({});
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeRegisterModal = (e, force) => {
+    if (force || (e && e.target.id === 'regModal')) {
+      setIsRegisterOpen(false);
+      setRegisterErrors({});
+      document.body.style.overflow = '';
+    }
+  };
+
+  const closeSuccessModal = (e, force) => {
+    if (force || (e && e.target.id === 'successModal')) {
+      setIsSuccessOpen(false);
+      document.body.style.overflow = '';
+    }
+  };
+
+  const validateRegisterForm = () => {
+    const errors = {};
+    if (!registerForm.name.trim()) {
+      errors.name = 'Nama lengkap wajib diisi.';
+    }
+    if (!registerForm.email.trim()) {
+      errors.email = 'Email wajib diisi.';
+    } else if (!registerForm.email.includes('@')) {
+      errors.email = 'Format email tidak valid.';
+    }
+    if (!registerForm.whatsapp.trim()) {
+      errors.whatsapp = 'No. Whatsapp wajib diisi.';
+    }
+    if (isInternalEvent(currentEvent) && !registerForm.kta.trim()) {
+      errors.kta = 'Nomor KTA wajib diisi untuk event internal.';
+    }
+    if (isPaidEvent(currentEvent) && !registerForm.proof) {
+      errors.proof = 'Upload bukti transfer wajib diisi.';
+    }
+    setRegisterErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const submitRegisterForm = () => {
+    if (!currentEvent) return;
+    if (validateRegisterForm()) {
+      setIsRegisterOpen(false);
+      setIsSuccessOpen(true);
     }
   };
 
@@ -541,10 +619,122 @@ const KatalogEvent = () => {
                 <div className="ev-footer-label">Biaya Registrasi</div>
                 <div className="ev-footer-price">{currentEvent.price}</div>
               </div>
-              <button className="ev-footer-btn" onClick={() => alert('Lanjut ke Form Pendaftaran!')}>
+              <button className="ev-footer-btn" onClick={openRegisterModal}>
                 Daftar Event
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {isRegisterOpen && currentEvent && (
+        <div id="regModal" className="reg-overlay" onClick={(e) => closeRegisterModal(e, false)}>
+          <div className="reg-box">
+            <button className="reg-close" onClick={() => closeRegisterModal(null, true)} aria-label="Tutup">
+              <span>x</span>
+            </button>
+            <div className="reg-header">
+              <div className="reg-header-inner">
+                <div className="reg-icon">&#128196;</div>
+                <div>
+                  <h3 className="reg-title">Finalisasi Pendaftaran</h3>
+                  <p className="reg-sub">{currentEvent.title}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="reg-section">
+              <div className="reg-section-title">DATA DIRI IDENTITAS</div>
+              <div className="reg-field">
+                <label>Nama Lengkap</label>
+                <input
+                  type="text"
+                  value={registerForm.name}
+                  onChange={(e) => setRegisterForm({ ...registerForm, name: e.target.value })}
+                  placeholder="John Doe"
+                />
+                {registerErrors.name && <span className="reg-error">{registerErrors.name}</span>}
+              </div>
+              <div className="reg-row">
+                <div className="reg-field">
+                  <label>Email</label>
+                  <input
+                    type="email"
+                    value={registerForm.email}
+                    onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
+                    placeholder="john@example.com"
+                  />
+                  {registerErrors.email && <span className="reg-error">{registerErrors.email}</span>}
+                </div>
+                <div className="reg-field">
+                  <label>No. Whatsapp</label>
+                  <input
+                    type="tel"
+                    value={registerForm.whatsapp}
+                    onChange={(e) => setRegisterForm({ ...registerForm, whatsapp: e.target.value })}
+                    placeholder="08xx-xxxx-xxx"
+                  />
+                  {registerErrors.whatsapp && <span className="reg-error">{registerErrors.whatsapp}</span>}
+                </div>
+              </div>
+            </div>
+
+            {isInternalEvent(currentEvent) && (
+              <div className="reg-section">
+                <div className="reg-section-title">IDENTITAS INTERNAL</div>
+                <div className="reg-field">
+                  <label>Nomor KTA INKINDO</label>
+                  <input
+                    type="text"
+                    value={registerForm.kta}
+                    onChange={(e) => setRegisterForm({ ...registerForm, kta: e.target.value })}
+                    placeholder="123xxx-xx"
+                  />
+                  {registerErrors.kta && <span className="reg-error">{registerErrors.kta}</span>}
+                </div>
+              </div>
+            )}
+
+            {isPaidEvent(currentEvent) && (
+              <div className="reg-section reg-payment">
+                <div className="reg-payment-head">
+                  <div>
+                    <div className="reg-payment-label">TOTAL TAGIHAN</div>
+                    <div className="reg-payment-note">Mohon selesaikan pembayaran ke rekening BCA 123-456-7890 (a.n INKINDO JATIM). Lalu unggah bukti transfer valid di bawah ini.</div>
+                  </div>
+                  <div className="reg-payment-amount">{currentEvent.price}</div>
+                </div>
+                <div className="reg-upload">
+                  <label className="reg-upload-box">
+                    <input
+                      type="file"
+                      accept="image/*,application/pdf"
+                      onChange={(e) => setRegisterForm({ ...registerForm, proof: e.target.files?.[0] || null })}
+                    />
+                    <div className="reg-upload-icon">&#8682;</div>
+                    <div className="reg-upload-text">Pilih atau letakkan file bukti</div>
+                    <div className="reg-upload-hint">FORMAT : JPG, PNG, PDF (MAX 2MB)</div>
+                  </label>
+                  {registerErrors.proof && <span className="reg-error">{registerErrors.proof}</span>}
+                </div>
+              </div>
+            )}
+
+            <div className="reg-actions">
+              <button className="reg-cancel" onClick={() => closeRegisterModal(null, true)}>Cancel</button>
+              <button className="reg-submit" onClick={submitRegisterForm}>Konfirmasi &amp; Daftar</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isSuccessOpen && (
+        <div id="successModal" className="reg-overlay" onClick={(e) => closeSuccessModal(e, false)}>
+          <div className="reg-success-box">
+            <div className="reg-success-icon">&#10004;</div>
+            <h3 className="reg-success-title">Pendaftaran Sukses!</h3>
+            <p className="reg-success-copy">E-Tiket telah aktif. Detail kegiatan telah kami kirimkan salinannya melalui email Anda.</p>
+            <button className="reg-submit" onClick={() => closeSuccessModal(null, true)}>Tutup &amp; Lihat Jadwal</button>
           </div>
         </div>
       )}

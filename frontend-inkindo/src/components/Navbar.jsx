@@ -140,6 +140,14 @@ const Navbar = () => {
     }
   };
 
+  const scrollToSection = (id) => {
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    closeDrawer();
+  };
+
   return (
     <>
       {/* Navbar Utama */}
@@ -165,16 +173,28 @@ const Navbar = () => {
         {/* Menu Links (Desktop) */}
         <ul className="nav-links">
           <li>
-            <a href="#home">Home</a>
+            <a href="#home" onClick={(event) => {
+              event.preventDefault();
+              scrollToSection('home');
+            }}>Home</a>
           </li>
           <li>
-            <a href="#events">Events</a>
+            <a href="#events" onClick={(event) => {
+              event.preventDefault();
+              scrollToSection('events');
+            }}>Events</a>
           </li>
           <li>
-            <a href="#calendar">Calendar</a>
+            <a href="#calendar" onClick={(event) => {
+              event.preventDefault();
+              scrollToSection('calendar');
+            }}>Calendar</a>
           </li>
           <li>
-            <a href="#contact">Contact Us</a>
+            <a href="#contact" onClick={(event) => {
+              event.preventDefault();
+              scrollToSection('contact');
+            }}>Contact Us</a>
           </li>
         </ul>
 
@@ -251,22 +271,34 @@ const Navbar = () => {
       <div className={`mobile-drawer ${isDrawerOpen ? 'open' : ''}`}>
         <ul>
           <li>
-            <a href="#home" onClick={closeDrawer}>
+            <a href="#home" onClick={(event) => {
+              event.preventDefault();
+              scrollToSection('home');
+            }}>
               Home
             </a>
           </li>
           <li>
-            <a href="#events" onClick={closeDrawer}>
+            <a href="#events" onClick={(event) => {
+              event.preventDefault();
+              scrollToSection('events');
+            }}>
               Events
             </a>
           </li>
           <li>
-            <a href="#calendar" onClick={closeDrawer}>
+            <a href="#calendar" onClick={(event) => {
+              event.preventDefault();
+              scrollToSection('calendar');
+            }}>
               Calendar
             </a>
           </li>
           <li>
-            <a href="#contact" onClick={closeDrawer}>
+            <a href="#contact" onClick={(event) => {
+              event.preventDefault();
+              scrollToSection('contact');
+            }}>
               Contact Us
             </a>
           </li>
