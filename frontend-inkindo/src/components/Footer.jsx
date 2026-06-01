@@ -35,7 +35,7 @@ function Footer() {
           {/* Logo Section */}
           <div className="logo-section">
             <div className="logo-box">
-              <img src="/inkindo-logo.png" alt="INKINDO" className="logo-image" />
+              <img src="logoinkindo.png" alt="INKINDO" className="logo-image" />
             </div>
             <div className="logo-text">
               <h2 className="logo-title">INKINDO</h2>
